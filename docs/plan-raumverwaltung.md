@@ -17,6 +17,11 @@ mit kurzer Begründung.
    *Warum zuerst:* alles andere – Endpunkte und Mitgliedsprüfung – baut auf diesen
    Abfragen auf. Die Lösch-Reihenfolge ist die heikelste Stelle (Fremdschlüssel ohne
    `ON DELETE CASCADE`, S7) und soll früh feststehen, nicht erst im Controller.
+   *Geprüft und korrigiert:* Rollback bei Fehler im zweiten DELETE → alle Nachrichten
+   bleiben ✓ (ergänzt: Rollback nur bei unchecked Exceptions, `DataAccessException` ist
+   eine); `COUNT(*)` liefert immer eine Zeile, max. 1 wegen Primärschlüssel ✓; Raum
+   zuerst löschen → FK-Fehler, merkt `deleteRoomRemovesMessagesMembersAndRoom` ✓
+   (präzisiert: scheitert an der Exception, nicht am Assert).
 
 2. **`RoomService` und `RoomController`** — `RoomService` legt einen Raum an und trägt
    den Ersteller im selben Schritt als Mitglied ein (eine Transaktion, S3); beim Einladen
