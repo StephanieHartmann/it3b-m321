@@ -112,6 +112,21 @@ public class RoomRepository {
     }
 
     /**
+     * Prueft, ob es den Raum gibt. Der RoomService braucht das vor dem Einladen: so kann er einen
+     * unbekannten Raum sauber mit 404 beantworten, statt die Datenbank an einem Fremdschluessel
+     * scheitern zu lassen.
+     */
+    public boolean roomExists(UUID roomId) {
+        // Wie bei isMember: COUNT(*) liefert immer genau eine Zahl. Weil id der Primaerschluessel
+        // ist, kann sie nur 0 oder 1 sein.
+        String sql = "SELECT COUNT(*) FROM room WHERE id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, roomId);
+
+        boolean exists = count > 0;
+        return exists;
+    }
+
+    /**
      * Loescht einen Raum mit allen seinen Nachrichten und Mitgliedschaften. Gibt die Anzahl
      * geloeschter Raeume zurueck: 1, wenn es ihn gab, 0, wenn nicht - daran erkennt der Service,
      * ob er mit 404 antworten muss.

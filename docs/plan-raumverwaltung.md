@@ -34,6 +34,11 @@ mit kurzer Begründung.
    damit die Mitgliedsprüfung in Schritt 3 überhaupt etwas zu prüfen hat. Die Regel
    «Ersteller ist Mitglied» gehört in den Service, weil sie zwei Schreibvorgänge
    zusammenhält.
+   *Geprüft und korrigiert:* `@Transactional` nur auf `createRoom`, weil zwei
+   zusammengehörige Schreibvorgänge (sonst Raum ohne Mitglied), einzelnes INSERT ist
+   atomar ✓ (erster Anlauf ohne Begründung, nachgebessert); 201 = gespeichert, 202 =
+   nur an RabbitMQ übergeben ✓; ohne `roomExists` FK-Fehler → 500 statt 404 ✓
+   (ergänzt: Prüfen und Einfügen sind getrennt, Race Condition bleibt möglich).
 
 3. **Mitgliedsprüfung beim Senden und Lesen** — `MessageService` fragt vor dem
    Publizieren bzw. vor dem Lesen `RoomRepository` nach der Mitgliedschaft; ist die

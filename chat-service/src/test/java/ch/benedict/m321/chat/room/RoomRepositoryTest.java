@@ -74,6 +74,22 @@ class RoomRepositoryTest {
     }
 
     /**
+     * roomExists sagt true fuer einen angelegten Raum und false fuer eine ID, die es nie gab.
+     */
+    @Test
+    void roomExistsIsTrueOnlyForInsertedRooms() {
+        Room room = newRoom("Projekt", "anna-5");
+        roomRepository.insertRoom(room);
+        UUID unknownRoomId = UUID.randomUUID();
+
+        boolean insertedExists = roomRepository.roomExists(room.id());
+        boolean unknownExists = roomRepository.roomExists(unknownRoomId);
+
+        assertTrue(insertedExists);
+        assertFalse(unknownExists);
+    }
+
+    /**
      * Die Raumliste eines Benutzers enthaelt nur Raeume, in denen er Mitglied ist, nicht alle
      * Raeume der Datenbank.
      */
