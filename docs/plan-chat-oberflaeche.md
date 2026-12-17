@@ -18,6 +18,14 @@ des Schritts (`.claude/rules/grill-regeln.md`).
    jeder Endpunkt schon mit `curl localhost:8080/api/…` und `curl -N
    localhost:8080/stream?roomId=…` prüfen, bevor es eine Zeile JavaScript gibt. So
    trennen wir Proxy-Fehler (hängender Stream, 502) sauber von Fehlern in der Seite.
+   *Geprüft und korrigiert:* ohne `proxy_buffering off` bleiben Nachrichten im Puffer,
+   weil der Stream nie endet ✓; `proxy_read_timeout` nur bei `/stream`, weil nur dort
+   lange Stille vorkommt ✓ (präzisiert: misst die Zeit zwischen zwei Lesevorgängen, nicht
+   die Gesamtdauer; ohne die Zeile verbindet der `EventSource` jede Minute neu, der Chat
+   wirkt nicht tot); zwei 8080: Host-Port des Gateways gegen Port im Docker-Netz ✓
+   (ergänzt: im Netz ist jeder Port erreichbar, den Schutz macht das fehlende `ports:`).
+   Ergänzt gegenüber Plan: `resolver 127.0.0.11` und Adresse in Variable, damit nginx
+   den `chat-service` bei jeder Anfrage neu nachschlägt.
 
 2. **chat-service im Compose**: `chat-service/Dockerfile` und der Dienst in
    `docker-compose.yml` gibt es seit Bewertung 2. Hier ergänzen wir `expose: ["8080"]`

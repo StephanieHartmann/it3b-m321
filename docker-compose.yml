@@ -1,11 +1,33 @@
-# Die ganze Chat-Anwendung: Datenbank, Message Broker, chat-service und batch-writer.
+# Die ganze Chat-Anwendung: Gateway, Datenbank, Message Broker, chat-service und batch-writer.
 #
 # Start:  .env aus .env.example kopieren, dann  docker compose up -d --build
+#         danach im Browser  http://localhost:8080
 #
-# Kein Dienst veroeffentlicht einen Port (kein "ports:"). Alle vier Dienste sprechen nur
-# innerhalb des Netzes chat-net miteinander - von aussen ist nichts erreichbar (Vorgabe S2).
+# Nur das Gateway veroeffentlicht einen Port (genau ein "ports:"). Alle anderen Dienste
+# sprechen nur innerhalb des Netzes chat-net miteinander - von aussen sind sie nicht
+# erreichbar, nur ueber das Gateway (Spec Chat-Oberflaeche S2).
 # Die Zugangsdaten stehen in .env, die NICHT im Repository liegt.
 services:
+
+  gateway:
+    # Fertiges nginx-Image, nichts zu bauen. "alpine" ist die kleine Variante.
+    image: nginx:alpine
+    # Der einzige veroeffentlichte Port: Port 8080 auf dem Host fuehrt auf Port 80 im
+    # Container. Alles, was der Browser braucht, laeuft hier durch.
+    ports:
+      - "8080:80"
+    volumes:
+      # Unsere Konfiguration ersetzt die Standard-Seite von nginx.
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # Die Dateien der Oberflaeche, direkt aus dem Repo. Eine Aenderung an web-ui/ ist
+      # damit nach einem Neuladen im Browser sichtbar, ohne Neubau. ":ro" = nur lesen.
+      - ./web-ui:/usr/share/nginx/html:ro
+    # Zuerst den chat-service starten. Es wird nicht gewartet, bis er bereit ist - das muss
+    # auch nicht sein: nginx fragt erst bei einer Anfrage nach ihm (siehe resolver in nginx.conf).
+    depends_on:
+      - chat-service
+    networks:
+      - chat-net
 
   postgres:
     image: postgres:17-alpine
