@@ -104,3 +104,118 @@ des Schritts (`.claude/rules/grill-regeln.md`).
    Instanz kann während des Ausfalls ohnehin niemand senden).
    README zusätzlich nachgeführt: Stand von Stream, Tests und Raumverwaltung, Web-UI ohne
    React. Offen: S1–S7 im Browser, inkl. S5 und der `502` beim Neustart.
+
+## Umplanung (Nachtrag)
+
+**Änderungsgrund:** Das offizielle Aufgabenblatt zu Bewertung 3 kam nach Schritt 5. Spezifikation
+und Plan waren bis dahin aus dem Gesamtplan entstanden, darum fehlten Vorgaben: Namenseingabe
+statt festem Platzhalter, Uhrzeit und eigen/fremd in der Anzeige, alle Räume statt nur der
+eigenen, Neuverbindung ohne Zutun (S5) und automatische Tests. Die Szenarien in
+docs/spec-chat-oberflaeche.md sind jetzt die acht aus dem Aufgabenblatt (S1–S8). Die Schritte
+1–5 oben bleiben gültig und werden nicht umgeschrieben. Die Bezeichnungen S1–S7 darin meinen
+die **alte** Szenario-Liste.
+
+Wie bisher endet jeder Schritt mit 2–3 Fragen zum Code und einem Commit mit kurzer Begründung.
+
+6. **Name eingeben**
+   *Ziel:* Beim Öffnen erscheint nur ein Eingabefeld für den Namen. Raumliste und Chat
+   erscheinen erst danach, und der eingegebene Name wird beim Senden als `sender` verwendet.
+   *Warum:* S2 verlangt ausdrücklich einen eingegebenen Namen statt eines festen im Code, und
+   S3 braucht zwei Fenster mit zwei verschiedenen Namen. Das geht nur, wenn der Name pro
+   Fenster eingegeben wird. Zuerst, weil Schritt 7 (eigen/fremd) den Namen braucht.
+   *KI-Auftrag:*
+   > Setz Schritt 6 aus docs/plan-chat-oberflaeche.md um. Ersetze in web-ui/app.js die feste
+   > Konstante BENUTZERNAME durch eine Namenseingabe: index.html bekommt einen ersten Bildschirm
+   > mit Eingabefeld, Knopf „Weiter“ und Fehlerzeile; Raumliste und Chat sind versteckt, bis ein
+   > Name eingegeben ist. Den Namen ohne Leerzeichen am Rand übernehmen, leer nicht annehmen,
+   > höchstens 100 Zeichen. Er gilt für dieses Fenster bis zum Neuladen und geht beim Senden als
+   > sender mit. Halt dich an CLAUDE.md, bau auf dem bestehenden app.js auf, ohne Schritt 3 und 4
+   > zu brechen.
+   *Test:* Seite öffnen → nur die Namenseingabe sichtbar. „Weiter“ mit leerem Feld und mit nur
+   Leerzeichen → Meldung, kein Chat. Mit „Anna“ → Chat erscheint, oben „Angemeldet als Anna“.
+   Nachricht senden → im Netzwerk-Tab steht im `POST` der Wert `"sender":"Anna"`. In `app.js`
+   ist kein fester Name mehr (`grep lernende1 web-ui/app.js` findet nichts).
+
+7. **Uhrzeit und eigen/fremd**
+   *Ziel:* Jede Nachricht zeigt Absender und Uhrzeit (`HH:MM` in Ortszeit), eigene Nachrichten
+   stehen rechts und haben eine andere Farbe.
+   *Warum:* S2 verlangt Absender **und** Uhrzeit, S3 die Unterscheidung „auf einen Blick“.
+   Beides gehört in `zeigeNachricht`, weil Verlauf und Stream dort durchlaufen. Eine Änderung
+   an einer Stelle wirkt so für beide Wege.
+   *KI-Auftrag:*
+   > Setz Schritt 7 aus docs/plan-chat-oberflaeche.md um. In zeigeNachricht zusätzlich die
+   > Uhrzeit aus sentAt als HH:MM in Ortszeit anzeigen (eigene kleine Funktion für die
+   > Umwandlung), weiterhin alles mit textContent. Ist der Absender gleich dem eingegebenen
+   > Namen, bekommt der Eintrag eine CSS-Klasse für eigene Nachrichten: rechts ausgerichtet,
+   > andere Hintergrundfarbe. Lange Wörter müssen weiter umbrechen. Halt dich an CLAUDE.md.
+   *Test:* Raum mit Demo-Daten wählen → jede Zeile mit Absender und Uhrzeit, älteste oben; die
+   Uhrzeiten entsprechen den Minuten aus `db/02-demo-data.sql` (Ortszeit, nicht UTC). Als
+   „lernende1“ eingeben → deren Demo-Nachricht steht rechts und farbig, die anderen links.
+   2000 Zeichen ohne Leerzeichen senden → bricht in der Blase um, keine waagrechte
+   Bildlaufleiste.
+
+8. **Alle Räume**
+   *Ziel:* Neuer Endpunkt `GET /api/rooms/all` im `chat-service`, ein zweiter Demo-Raum in
+   `db/02-demo-data.sql`, und die Seite listet alle Räume.
+   *Warum:* Ein frisch eingegebener Name ist nirgends Mitglied, `GET /api/rooms?username=…`
+   liefert ihm nichts. Laut Aufgabenblatt soll aber jeder Name jeden Raum betreten können
+   (Begründung in der Spec, Abschnitt 3). S4 braucht dazu zwei Räume schon im frischen Klon.
+   Der bestehende Endpunkt bleibt, damit nichts bricht.
+   *KI-Auftrag:*
+   > Setz Schritt 8 aus docs/plan-chat-oberflaeche.md um. Im chat-service: RoomRepository
+   > bekommt eine Abfrage für alle Räume (sortiert wie die bestehende), RoomService und
+   > RoomController je eine Methode für GET /api/rooms/all, mit Swagger-Doku und Kommentaren
+   > nach CLAUDE.md, und ein Test dazu. Den bestehenden GET /api/rooms?username=… nicht
+   > ändern. In db/02-demo-data.sql einen zweiten Raum mit zwei, drei Nachrichten ergänzen.
+   > In web-ui/app.js die Räume über /api/rooms/all laden.
+   *Test:* `mvn clean test` grün. Die Demo-Daten laufen nur beim **ersten** Start mit leerem
+   Volume, darum `docker compose -f docker-compose.yml down -v` und danach
+   `up -d --build`. `curl localhost:8080/api/rooms/all` → beide Demo-Räume.
+   `curl "localhost:8080/api/rooms?username=lernende1"` antwortet wie bisher. Auf der Seite
+   mit einem neuen Namen („Carla“) erscheinen beide Räume.
+
+9. **Tests**
+   *Ziel:* Automatische Tests für die Oberfläche mit `node:test` (in Node eingebaut) und
+   `jsdom` (eine Browser-Nachbildung für Node), ausgeführt in einem kleinen Docker-Container.
+   Mindestens ein Test für S6 und einer für S5, grün in einem Lauf, der Befehl steht im README.
+   *Warum:* Das Aufgabenblatt verlangt Tests, und die Oberfläche hat keinen Build und kein npm.
+   Darum laufen die Werkzeuge nur im Container. Lokal entsteht kein `node_modules`, das ins
+   Repo rutschen könnte (S8). Die Tests laden die echte `index.html` und `app.js` in `jsdom`
+   und ersetzen nur `fetch` und `EventSource` durch Attrappen. So prüfen sie genau den Code,
+   der ausgeliefert wird, ohne laufenden `chat-service`.
+   *KI-Auftrag:*
+   > Setz Schritt 9 aus docs/plan-chat-oberflaeche.md um. Lege web-ui/test/ an mit einem
+   > Dockerfile (node:22-alpine, jsdom wird im Image installiert, nicht im gemounteten Ordner)
+   > und Testdateien für node:test. Die Tests laden index.html und app.js in jsdom, mit
+   > Attrappen für fetch und EventSource. Mindestens: S6 — eine Nachricht
+   > <img src=x onerror=alert(1)> erscheint als Text und erzeugt kein img-Element; eine leere
+   > Nachricht löst keinen POST aus. S5 — nach einem Abbruch zeigt die Statuszeile die
+   > Unterbrechung; nach der Neuverbindung (auch nach CLOSED) erscheinen die verpassten
+   > Nachrichten genau einmal. node_modules/ in .gitignore. Ein Befehl für den ganzen Lauf
+   > ins README. Testcode ebenfalls nach CLAUDE.md.
+   *Test:* `docker build -t m321-web-ui-test web-ui/test` und `docker run --rm -v
+   "$(pwd)/web-ui:/app:ro" m321-web-ui-test` (genauer Befehl dann im README) → alle Tests
+   grün in einem Lauf. Gegenprobe: in `zeigeNachricht` testweise `innerHTML` statt
+   `textContent` → der S6-Test wird rot. `git status` zeigt kein `node_modules`.
+
+10. **Neuverbindung nach `CLOSED`** *(zusätzlich vorgeschlagen, nicht aus dem Auftrag;
+    umsetzen **vor** Schritt 9, weil dessen S5-Test sie prüft)*
+    *Ziel:* Gibt der Browser die Verbindung auf (`readyState` `CLOSED`), verbindet die Seite
+    nach ein paar Sekunden selbst neu: Verlauf laden, ohne die Liste zu leeren, und neuen
+    Stream öffnen. Doppelte fallen über die `id` heraus.
+    *Warum:* Bei gestopptem `chat-service` antwortet das Gateway auf `/stream` mit `502`
+    (gemessen in Schritt 4). Bei einer solchen Antwort gibt `EventSource` laut Standard
+    endgültig auf. Bei `docker compose restart chat-service` ist das wahrscheinlich, und S5
+    verlangt ausdrücklich „verbindet sich selbst neu“. Solange der Browser es selbst versucht
+    (`CONNECTING`), greift die Seite weiterhin nicht ein, weil sonst `Last-Event-ID`
+    verloren ginge.
+    *KI-Auftrag:*
+    > Setz Schritt 10 aus docs/plan-chat-oberflaeche.md um. In meldeVerbindungsproblem: bei
+    > CLOSED die Statuszeile auf „verbinde neu …“ setzen und nach einigen Sekunden (setTimeout)
+    > den Verlauf des aktuellen Raums neu laden, ohne Liste und Id-Sammlung zu leeren, und
+    > danach einen neuen Stream öffnen. Nur wenn der Raum inzwischen nicht gewechselt wurde.
+    > Bei CONNECTING weiterhin nur anzeigen. Halt dich an CLAUDE.md.
+    *Test:* Raum offen, `docker compose -f docker-compose.yml restart chat-service` → die
+    Statuszeile zeigt die Unterbrechung, nach dem Neustart verschwindet sie ohne Klick. Danach
+    aus einem zweiten Fenster senden → erscheint live. Im Netzwerk-Tab danach genau ein offener
+    `/stream`.
