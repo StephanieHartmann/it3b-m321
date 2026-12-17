@@ -221,6 +221,18 @@ Wie bisher endet jeder Schritt mit 2–3 Fragen zum Code und einem Commit mit ku
    "$(pwd)/web-ui:/app:ro" m321-web-ui-test` (genauer Befehl dann im README) → alle Tests
    grün in einem Lauf. Gegenprobe: in `zeigeNachricht` testweise `innerHTML` statt
    `textContent` → der S6-Test wird rot. `git status` zeigt kein `node_modules`.
+   *Geprüft und korrigiert:* Attrappen vor `app.js` einsetzen ✓ (korrigiert: seit Schritt 6
+   ruft `app.js` beim Laden nichts auf, und `fetch` wird erst beim Aufruf gesucht; die
+   Reihenfolge schützt für Code, der sofort lädt, wie `starteSeite` bis Schritt 5);
+   `setTimeout`-Ersatz ✓ (korrigiert: er läuft nicht sofort, sondern der Test ruft ihn auf,
+   wann er will, um vorher den Zustand während des Ausfalls zu prüfen und `seite.verlauf` zu
+   ändern; mit echtem `setTimeout` wäre der Test rot, nicht nur langsam); `alarme` allein
+   beweist nichts, weil jsdom keine Bilder lädt, erst „kein `<img>`“ ✓.
+   Ergebnis: 10 Tests grün (5 × S6, 5 × S5, darunter Raumwechsel während der Wartezeit und
+   gescheiterter Neuversuch). Gegenprobe mit `innerHTML` → genau die 2 S6-Tests rot.
+   Abweichung vom Plan: Code wird ins Image kopiert statt eingehängt, damit derselbe Befehl
+   in jeder Shell unter Windows läuft. README: Abschnitt Tests, Absatz zu Namen und Demo-Räumen
+   und „Stand“ nachgeführt.
 
 10. **Neuverbindung nach `CLOSED`** *(zusätzlich vorgeschlagen, nicht aus dem Auftrag;
     umsetzen **vor** Schritt 9, weil dessen S5-Test sie prüft)*

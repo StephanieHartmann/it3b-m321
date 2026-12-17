@@ -18,3 +18,6 @@ desktop.ini
 
 docker-compose.override.yml
 
+
+# Node (nur fuer die Tests der Oberflaeche, die im Container laufen)
+node_modules/

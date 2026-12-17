@@ -37,11 +37,22 @@ Alle Aufgaben werden in **deinem Fork** gelöst. Das Original-Repository bleibt 
    wie bei einem frischen Klon hat nur das Gateway einen offenen Port.
 4. Im Browser **http://localhost:8080** öffnen.
 
-Die Seite zeigt die Räume des Platzhalter-Benutzers `lernende1` (fest in `web-ui/app.js`,
-bis es das Login gibt). Hat er noch keinen Raum, legt man einen über die API an, zum Beispiel:
+Die Seite fragt zuerst nach einem Namen (frei wählbar, ohne Passwort, bis es das Login gibt)
+und zeigt danach alle Räume. Ein frischer Klon bringt zwei Demo-Räume mit, „Allgemein“ und
+„Projekt“. Weitere Räume legt man über die API an, zum Beispiel:
 ```bash
 curl -H "Content-Type: application/json" -d '{"name":"Klasse IT3b","username":"lernende1"}' http://localhost:8080/api/rooms
 ```
+
+## Tests der Oberfläche
+
+Die Tests für `web-ui/` laufen in einem kleinen Docker-Container mit Node und jsdom. Lokal
+braucht es weder Node noch npm, und es entsteht kein `node_modules`. Aus dem Wurzelordner:
+```bash
+docker build -t m321-web-ui-test -f web-ui/test/Dockerfile web-ui
+docker run --rm m321-web-ui-test
+```
+Am Ende muss `# fail 0` stehen.
 
 ## Was gebaut wird
 
@@ -94,7 +105,8 @@ Die vollständigen Regeln stehen in [`CLAUDE.md`](CLAUDE.md).
 | `chat-service`: Integrationstests mit Testcontainers (Verteilung, Neuverbindung) | vorhanden |
 | `chat-service`: Raumverwaltung (`/api/rooms`) | vorhanden |
 | Gateway (nginx): einziger offener Port 8080, Routen `/`, `/api`, `/stream` | vorhanden |
-| Chat-Oberfläche (`web-ui/`): Räume, Verlauf, Live-Nachrichten, Senden | vorhanden, Abnahme S1–S7 im Browser offen |
-| Keycloak / Login (Benutzername ist bis dahin ein Platzhalter) | offen |
+| Chat-Oberfläche (`web-ui/`): Name, alle Räume, Verlauf, Live-Nachrichten, Senden, Neuverbindung | vorhanden; Uhrzeit (Übung) und Abnahme S1–S8 im Browser offen |
+| Tests der Oberfläche (`web-ui/test/`, node:test + jsdom im Container) | vorhanden |
+| Keycloak / Login (Name ist bis dahin frei eingegeben) | offen |
 | Mitgliedsprüfung auf `/stream` | offen |
 | JavaFX-Client | offen |
