@@ -371,9 +371,8 @@ function baueNachrichtenEintrag(nachricht) {
 // werden soll die Zeit, die bei der Person auf der Uhr steht (im Winter in der Schweiz
 // also 11:28, nicht 10:28).
 function formatiereUhrzeit(zeitpunktText) {
-    // TODO Übung: aus zeitpunktText ein Datum machen und es als "HH:MM" in Ortszeit zurückgeben.
-    // Bis die Übung geloest ist, steht statt der Uhrzeit sichtbar "--:--".
-    return "--:--";
+    const datum = new Date(zeitpunktText);
+    return datum.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" });
 }
 
 // Schickt den Text aus dem Eingabefeld als Nachricht in den gewaehlten Raum. Wird vom
