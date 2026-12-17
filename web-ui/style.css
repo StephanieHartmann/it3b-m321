@@ -1,0 +1,137 @@
+/*
+ * Aussehen der Chat-Oberflaeche. Bewusst schlicht: zwei Spalten (Raeume links, Chat rechts),
+ * gut lesbare Schrift, keine Animationen.
+ */
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #f4f5f7;
+    color: #1d1f23;
+}
+
+.kopf {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1.5rem;
+    background: #2f3b52;
+    color: #ffffff;
+}
+
+.kopf h1 {
+    font-size: 1.3rem;
+    margin: 0;
+}
+
+/* Zwei Spalten: links fest 14rem fuer die Raeume, rechts der ganze Rest fuer den Chat. */
+.layout {
+    display: grid;
+    grid-template-columns: 14rem 1fr;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    height: calc(100vh - 5rem);
+    box-sizing: border-box;
+}
+
+.raeume,
+.chat {
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 1rem;
+}
+
+h2 {
+    font-size: 1.05rem;
+    margin-top: 0;
+}
+
+/* Listen ohne Aufzaehlungspunkte und ohne Einzug. */
+#raum-liste,
+#nachrichten-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Jeder Raum ist ein Knopf ueber die ganze Breite. */
+#raum-liste button {
+    width: 100%;
+    padding: 0.5rem;
+    margin-bottom: 0.25rem;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+#raum-liste button:hover {
+    background: #e8ebf0;
+}
+
+/* Der gewaehlte Raum. Die Klasse "aktiv" setzt app.js. */
+#raum-liste button.aktiv {
+    background: #2f3b52;
+    color: #ffffff;
+}
+
+/* Der Chat ist eine Spalte: Titel oben, Nachrichten in der Mitte, Eingabe unten. */
+.chat {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* Die Nachrichtenliste nimmt den freien Platz ein und rollt, wenn sie zu lang wird. */
+#nachrichten-liste {
+    flex: 1;
+    overflow-y: auto;
+    border: 1px solid #e1e4e8;
+    border-radius: 4px;
+    padding: 0.5rem;
+}
+
+#nachrichten-liste li {
+    padding: 0.3rem 0;
+    /* Lange Woerter ohne Leerzeichen umbrechen, statt die Liste breiter zu machen. */
+    overflow-wrap: anywhere;
+}
+
+.absender {
+    font-weight: bold;
+    margin-right: 0.5rem;
+}
+
+.hinweis {
+    color: #6a737d;
+    font-style: italic;
+}
+
+.senden {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.senden input {
+    flex: 1;
+    padding: 0.5rem;
+    font: inherit;
+}
+
+.senden button {
+    padding: 0.5rem 1rem;
+    font: inherit;
+}
+
+.fehler {
+    color: #b3261e;
+    margin: 0.5rem 0 0;
+}
+
+/* Ohne Meldung soll die Fehlerzeile keinen Platz einnehmen. */
+.fehler:empty {
+    display: none;
+}

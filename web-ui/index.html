@@ -1,12 +1,55 @@
 <!DOCTYPE html>
-<!-- Platzhalter bis Schritt 3: zeigt nur, dass das Gateway die Seite aus web-ui/ ausliefert. -->
+<!--
+    Die Chat-Oberflaeche. Diese Datei legt nur das Geruest fest: wo die Raumliste, die
+    Nachrichten, das Eingabefeld und die Fehlerzeile stehen. Gefuellt wird alles von app.js.
+    Das Gateway (nginx) liefert die Datei unveraendert aus, es gibt keinen Build-Schritt.
+-->
 <html lang="de">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>M321 Chat</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>M321 Chat</h1>
-    <p>Das Gateway läuft. Die Oberfläche folgt in Schritt 3.</p>
+    <header class="kopf">
+        <h1>M321 Chat</h1>
+        <!-- app.js setzt hier den Platzhalter-Benutzernamen ein. -->
+        <p>Angemeldet als <strong id="benutzer-name"></strong></p>
+    </header>
+
+    <main class="layout">
+        <nav class="raeume">
+            <h2>Räume</h2>
+            <!-- Ein Eintrag pro Raum, von app.js eingefuegt. -->
+            <ul id="raum-liste"></ul>
+        </nav>
+
+        <section class="chat">
+            <h2 id="raum-titel">Kein Raum gewählt</h2>
+            <!-- Die Nachrichten des gewaehlten Raums, aelteste oben, neueste unten. -->
+            <ul id="nachrichten-liste"></ul>
+
+            <!--
+                Ein Formular statt eines einzelnen Knopfs: Der Browser loest das Ereignis
+                "submit" bei einem Klick auf den Knopf UND bei Enter im Eingabefeld aus.
+                So braucht app.js nur einen einzigen Ablauf fuer beides.
+            -->
+            <form id="sende-formular" class="senden">
+                <input id="eingabe-feld" type="text" autocomplete="off"
+                       placeholder="Nachricht schreiben …">
+                <button type="submit">Senden</button>
+            </form>
+
+            <!-- Leer, solange alles klappt. role="alert" laesst Screenreader die Meldung vorlesen. -->
+            <p id="fehler-zeile" class="fehler" role="alert"></p>
+        </section>
+    </main>
+
+    <!--
+        "defer": der Browser laedt app.js sofort, fuehrt es aber erst aus, wenn die ganze
+        Seite oben gelesen ist. Sonst gaebe es die Elemente noch nicht, die app.js sucht.
+    -->
+    <script src="app.js" defer></script>
 </body>
 </html>

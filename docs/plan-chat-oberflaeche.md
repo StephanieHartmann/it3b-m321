@@ -57,6 +57,13 @@ des Schritts (`.claude/rules/grill-regeln.md`).
    ohne Nebenläufigkeit. Die Anzeige-Funktion mit `textContent` brauchen Verlauf und
    Stream gleichermassen. Steht sie richtig, ist S6 für beide Wege erledigt. S7 lässt sich
    schon prüfen, indem man den `chat-service` stoppt.
+   *Geprüft und korrigiert:* `fetch` wirft nur ohne Antwort, Fehlerstatus über
+   `antwort.ok` ✓; gestoppter `chat-service` → `catch` ✓ (korrigiert: unbekannte, aber
+   gültige `roomId` liefert `200` mit `[]`, also keinen Fehlerfall; `!antwort.ok` z. B. bei
+   `roomId=keine-uuid` → `400`); späte Antwort von Raum A unter dem Titel von B, darum
+   `raumId !== aktuelleRaumId` nach dem `await` ✓; ohne `preventDefault` lädt Enter die
+   Seite neu, Feld und Zustand weg, `fetch` abgebrochen ✓.
+   Ergänzt gegenüber Plan: veraltete Verlaufs-Antwort verwerfen, Raumname per `textContent`.
 
 4. **Live und Raumwechsel**: beim Wählen eines Raums einen `EventSource` auf
    `/stream?roomId=…` öffnen. Jedes `message`-Ereignis wird aus `data` als JSON gelesen
