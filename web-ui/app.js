@@ -1,5 +1,5 @@
-// Verhalten der Chat-Oberflaeche: Raeume laden, einen Raum waehlen, seinen Verlauf anzeigen
-// und Nachrichten senden. Der Live-Stream kommt in Schritt 4 dazu.
+// Verhalten der Chat-Oberflaeche: Raeume laden, einen Raum waehlen, seinen Verlauf anzeigen,
+// neue Nachrichten live empfangen (Server-Sent Events) und Nachrichten senden.
 //
 // Alle Aufrufe gehen an relative Pfade (/api/...). Der Browser schickt sie damit an dieselbe
 // Adresse, von der die Seite kam: an das Gateway. Darum gibt es kein CORS.
@@ -11,6 +11,16 @@ const BENUTZERNAME = "lernende1";
 // Die Id des Raums, der gerade angezeigt wird. null, solange noch keiner gewaehlt ist.
 let aktuelleRaumId = null;
 
+// Die offene Live-Verbindung (EventSource) zum gewaehlten Raum, oder null, wenn keine offen
+// ist. Wir merken sie uns, damit wir sie beim Raumwechsel wieder schliessen koennen.
+let aktuelleVerbindung = null;
+
+// Die Ids aller Nachrichten, die im aktuellen Raum schon angezeigt werden. Ein Set enthaelt
+// jeden Wert hoechstens einmal und beantwortet "ist diese Id schon drin?" schnell. Damit
+// erkennen wir Nachrichten, die doppelt ankommen: aus dem Verlauf UND aus dem Stream, oder
+// beim Nachholen nach einer Neuverbindung.
+const angezeigteIds = new Set();
+
 // Die Elemente der Seite, mit denen das Skript arbeitet. Wir suchen sie einmal heraus,
 // statt bei jedem Gebrauch neu. Die Ids stehen in index.html.
 const benutzerAnzeige = document.getElementById("benutzer-name");
@@ -20,6 +30,7 @@ const nachrichtenListe = document.getElementById("nachrichten-liste");
 const sendeFormular = document.getElementById("sende-formular");
 const eingabeFeld = document.getElementById("eingabe-feld");
 const fehlerZeile = document.getElementById("fehler-zeile");
+const verbindungsStatus = document.getElementById("verbindungs-status");
 
 // Einstieg: richtet die Seite ein, sobald app.js laeuft. Es gibt sie, damit klar an einer
 // Stelle steht, was beim Oeffnen der Seite passiert.
@@ -88,15 +99,90 @@ function zeigeRaum(raum) {
     raumListe.appendChild(eintrag);
 }
 
-// Wechselt die Anzeige auf einen anderen Raum und laedt dessen Verlauf.
+// Wechselt die Anzeige auf einen anderen Raum: alten Stream schliessen, Verlauf laden,
+// danach den Live-Stream des neuen Raums oeffnen.
 async function waehleRaum(raum, knopf) {
     aktuelleRaumId = raum.id;
     markiereAktivenRaum(knopf);
     raumTitel.textContent = raum.name;
     zeigeFehler("");
-    // Die Nachrichten des vorherigen Raums entfernen.
+    // Den Stream des alten Raums sofort schliessen. Sonst kaemen, waehrend der Verlauf
+    // laedt, noch Nachrichten des alten Raums in die Liste des neuen.
+    schliesseVerbindung();
+    // Liste und Id-Sammlung gehoeren zum alten Raum. Beide leeren.
     nachrichtenListe.replaceChildren();
+    angezeigteIds.clear();
+
     await ladeVerlauf(raum.id);
+
+    // Gleiche Ueberlegung wie in ladeVerlauf: hat die Person waehrend des Wartens schon
+    // einen anderen Raum gewaehlt, oeffnen wir fuer diesen alten Raum keinen Stream mehr.
+    if (raum.id !== aktuelleRaumId) {
+        return;
+    }
+    oeffneVerbindung(raum.id);
+}
+
+// Oeffnet die Live-Verbindung fuer einen Raum. Es gibt sie, damit neue Nachrichten sofort
+// erscheinen, ohne dass die Seite nachfragen muss: der Server schiebt sie per SSE herein.
+function oeffneVerbindung(raumId) {
+    // Sicherheitshalber auch hier zuerst schliessen: so ist garantiert, dass nie zwei
+    // Verbindungen gleichzeitig offen sind, egal von wo oeffneVerbindung aufgerufen wird.
+    schliesseVerbindung();
+
+    const adresse = "/stream?roomId=" + encodeURIComponent(raumId);
+    // EventSource ist im Browser eingebaut. Er oeffnet eine lange GET-Anfrage und ruft fuer
+    // jedes Ereignis, das der Server schickt, unsere Funktion auf. Reisst die Verbindung ab,
+    // verbindet er sich SELBST neu und schickt dabei die zuletzt erhaltene Id im Header
+    // Last-Event-ID mit - der chat-service liefert ab dort alles Verpasste nach.
+    const verbindung = new EventSource(adresse);
+    // "message" ist der Typ jedes Ereignisses, dem der Server keinen eigenen Namen gibt -
+    // bei uns also jede Nachricht.
+    verbindung.addEventListener("message", empfangeNachricht);
+    verbindung.addEventListener("open", meldeVerbunden);
+    verbindung.addEventListener("error", meldeVerbindungsproblem);
+    aktuelleVerbindung = verbindung;
+}
+
+// Schliesst die offene Live-Verbindung, falls es eine gibt. Danach schickt dieser
+// EventSource keine Ereignisse mehr und verbindet sich auch nicht mehr neu.
+function schliesseVerbindung() {
+    if (aktuelleVerbindung === null) {
+        return;
+    }
+    aktuelleVerbindung.close();
+    aktuelleVerbindung = null;
+    zeigeStatus("");
+}
+
+// Wird fuer jede Nachricht aufgerufen, die ueber den Stream ankommt. Im Feld "data" steht
+// die Nachricht als JSON-Text; JSON.parse macht daraus ein Objekt mit id, sender, text usw.
+function empfangeNachricht(ereignis) {
+    const nachricht = JSON.parse(ereignis.data);
+    zeigeNachricht(nachricht);
+}
+
+// Wird aufgerufen, sobald die Verbindung steht - beim ersten Mal und nach jeder
+// Neuverbindung. Eine eventuelle Meldung "verbinde neu" ist damit erledigt.
+function meldeVerbunden() {
+    zeigeStatus("");
+}
+
+// Wird aufgerufen, wenn die Verbindung abreisst oder nicht zustande kommt. Wir zeigen nur an,
+// was los ist. Wir schliessen und oeffnen NICHT selbst neu: ein neuer EventSource wuesste
+// die letzte Id nicht und koennte darum nichts nachholen lassen.
+function meldeVerbindungsproblem(ereignis) {
+    // ereignis.target ist der EventSource, der den Fehler meldet. Wir nehmen ihn statt
+    // aktuelleVerbindung, damit wir sicher den richtigen fragen.
+    const verbindung = ereignis.target;
+    // readyState sagt, was der EventSource jetzt tut. CONNECTING: er versucht es gleich
+    // selbst wieder. CLOSED: er hat aufgegeben, z. B. weil die Antwort kein Stream war
+    // (etwa ein 502 vom Gateway, wenn der chat-service gerade nicht laeuft).
+    if (verbindung.readyState === EventSource.CONNECTING) {
+        zeigeStatus("Verbindung unterbrochen – verbinde neu …");
+    } else {
+        zeigeStatus("Verbindung verloren. Bitte den Raum neu wählen.");
+    }
 }
 
 // Hebt den gewaehlten Raum hervor und nimmt die Hervorhebung vom vorherigen weg.
@@ -132,10 +218,18 @@ async function ladeVerlauf(raumId) {
     }
 }
 
-// Fuegt EINE Nachricht unten an die Nachrichtenliste an. Verlauf und (ab Schritt 4) der
-// Live-Stream benutzen beide diese Funktion, damit jede Nachricht auf dieselbe Weise
-// - und damit sicher - auf die Seite kommt.
+// Fuegt EINE Nachricht unten an die Nachrichtenliste an, ausser sie wird schon angezeigt.
+// Verlauf und Live-Stream benutzen beide diese Funktion, damit jede Nachricht auf dieselbe
+// Weise - sicher und ohne Doppelte - auf die Seite kommt.
 function zeigeNachricht(nachricht) {
+    // Dieselbe Nachricht kann zweimal ankommen: einmal im Verlauf und gleich danach im
+    // Stream, oder noch einmal beim Nachholen nach einer Neuverbindung. Die Id ist bei
+    // beiden Wegen dieselbe, darum erkennen wir sie daran.
+    if (angezeigteIds.has(nachricht.id)) {
+        return;
+    }
+    angezeigteIds.add(nachricht.id);
+
     // Steht noch der Hinweis "Noch keine Nachrichten" da, muss er der ersten Nachricht weichen.
     entferneHinweis(nachrichtenListe);
 
@@ -220,6 +314,13 @@ async function schickeAnServer(neueNachricht) {
 // dann aus).
 function zeigeFehler(meldung) {
     fehlerZeile.textContent = meldung;
+}
+
+// Zeigt den Zustand der Live-Verbindung unter dem Raumtitel. Ein leerer Text blendet die
+// Zeile aus. Getrennt von der Fehlerzeile, damit ein Sende-Fehler nicht von einer
+// Verbindungsmeldung ueberschrieben wird (und umgekehrt).
+function zeigeStatus(meldung) {
+    verbindungsStatus.textContent = meldung;
 }
 
 // Zeigt einen grauen Hinweis als einzigen Eintrag in einer Liste, z. B. "Noch keine Räume".

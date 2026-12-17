@@ -131,7 +131,13 @@ h2 {
     margin: 0.5rem 0 0;
 }
 
-/* Ohne Meldung soll die Fehlerzeile keinen Platz einnehmen. */
-.fehler:empty {
+.status {
+    color: #8a5a00;
+    margin: 0 0 0.5rem;
+}
+
+/* Ohne Meldung sollen Fehler- und Statuszeile keinen Platz einnehmen. */
+.fehler:empty,
+.status:empty {
     display: none;
 }

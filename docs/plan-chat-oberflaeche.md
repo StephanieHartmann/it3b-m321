@@ -73,6 +73,16 @@ des Schritts (`.claude/rules/grill-regeln.md`).
    *Warum danach:* Jetzt kommt das Zeitliche dazu. Nachrichten treffen jederzeit ein,
    auch während eines Wechsels. Weil die Anzeige aus Schritt 3 steht, betrifft dieser
    Schritt nur noch Öffnen, Schliessen und Doppelte (S3, S4).
+   *Geprüft und korrigiert:* Prüfung auf Doppelte in `zeigeNachricht`, weil Verlauf und
+   Stream beide dort durchlaufen ✓ (präzisiert: Verlauf → Stream überlappt bei unserer
+   Reihenfolge kaum; sicher doppelt wird es beim schnellen Klick A → B → A, zwei
+   Verlauf-Antworten für A, und beim Neuladen nach `CLOSED`); ohne `clear()` wäre Raum A
+   beim zweiten Besuch leer ✓; eigenes `close()` + `new EventSource` verliert die
+   `Last-Event-ID` und damit das Nachholen ✓.
+   Ergänzt gegenüber Plan: alter Stream wird gleich zu Beginn des Wechsels geschlossen,
+   `oeffneVerbindung` schliesst zusätzlich selbst; eigene Statuszeile (`CONNECTING` /
+   `CLOSED`). Offen für Schritt 5: bei gestopptem `chat-service` antwortet das Gateway
+   auf `/stream` mit `502`, der `EventSource` gibt dann endgültig auf (`CLOSED`).
 
 5. **Neuverbindung und Feinschliff**: prüfen, dass der Browser nach
    `docker compose restart chat-service` selbst neu verbindet und dabei `Last-Event-ID`
