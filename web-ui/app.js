@@ -283,24 +283,57 @@ function zeigeNachricht(nachricht) {
     // Steht noch der Hinweis "Noch keine Nachrichten" da, muss er der ersten Nachricht weichen.
     entferneHinweis(nachrichtenListe);
 
+    const eintrag = baueNachrichtenEintrag(nachricht);
+    nachrichtenListe.appendChild(eintrag);
+
+    // Ganz nach unten rollen, damit die neueste Nachricht sichtbar ist.
+    nachrichtenListe.scrollTop = nachrichtenListe.scrollHeight;
+}
+
+// Baut den Listeneintrag fuer EINE Nachricht: oben Absender und Uhrzeit, darunter der Text.
+// Eigene Nachrichten bekommen die Klasse "eigene", damit sie rechts und in anderer Farbe
+// stehen (style.css). Es gibt sie, damit zeigeNachricht kurz bleibt.
+function baueNachrichtenEintrag(nachricht) {
     const eintrag = document.createElement("li");
+    eintrag.className = "nachricht";
+    // Eigen ist eine Nachricht, wenn ihr Absender genau der eingegebene Name ist. Das ist nur
+    // eine Anzeige-Hilfe: ohne Login kann sich auch jemand anderes denselben Namen geben.
+    if (nachricht.sender === benutzerName) {
+        eintrag.classList.add("eigene");
+    }
+
+    const kopf = document.createElement("div");
+    kopf.className = "nachricht-kopf";
     const absender = document.createElement("span");
     absender.className = "absender";
-    const text = document.createElement("span");
+    const uhrzeit = document.createElement("span");
+    uhrzeit.className = "uhrzeit";
+    const text = document.createElement("div");
+    text.className = "nachricht-text";
 
     // textContent setzt die Zeichen als reinen Text ein, NIE innerHTML. innerHTML wuerde den
     // Text als HTML lesen: eine Nachricht wie <img src=x onerror=alert(1)> liefe dann als
     // Programm im Browser jeder Person, die den Raum offen hat (Cross-Site-Scripting, XSS).
     // Mit textContent erscheinen genau diese Zeichen einfach als Text.
     absender.textContent = nachricht.sender;
+    uhrzeit.textContent = formatiereUhrzeit(nachricht.sentAt);
     text.textContent = nachricht.text;
 
-    eintrag.appendChild(absender);
+    kopf.appendChild(absender);
+    kopf.appendChild(uhrzeit);
+    eintrag.appendChild(kopf);
     eintrag.appendChild(text);
-    nachrichtenListe.appendChild(eintrag);
+    return eintrag;
+}
 
-    // Ganz nach unten rollen, damit die neueste Nachricht sichtbar ist.
-    nachrichtenListe.scrollTop = nachrichtenListe.scrollHeight;
+// Macht aus dem Zeitpunkt des Servers eine Uhrzeit "HH:MM" in der Ortszeit des Browsers.
+// Der Server schickt sentAt als Text in UTC, z. B. "2026-12-17T10:28:10.331Z". Angezeigt
+// werden soll die Zeit, die bei der Person auf der Uhr steht (im Winter in der Schweiz
+// also 11:28, nicht 10:28).
+function formatiereUhrzeit(zeitpunktText) {
+    // TODO Übung: aus zeitpunktText ein Datum machen und es als "HH:MM" in Ortszeit zurückgeben.
+    // Bis die Übung geloest ist, steht statt der Uhrzeit sichtbar "--:--".
+    return "--:--";
 }
 
 // Schickt den Text aus dem Eingabefeld als Nachricht in den gewaehlten Raum. Wird vom

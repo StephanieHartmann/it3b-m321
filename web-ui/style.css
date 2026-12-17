@@ -133,15 +133,49 @@ h2 {
     padding: 0.5rem;
 }
 
-#nachrichten-liste li {
-    padding: 0.3rem 0;
-    /* Lange Woerter ohne Leerzeichen umbrechen, statt die Liste breiter zu machen. */
+/*
+ * Die Nachrichten untereinander als Spalte. So kann jede Nachricht mit align-self selbst
+ * entscheiden, ob sie links (fremd) oder rechts (eigen) steht.
+ */
+#nachrichten-liste {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Eine Nachricht als Sprechblase, fremde links und grau. */
+.nachricht {
+    align-self: flex-start;
+    max-width: 75%;
+    margin: 0.25rem 0;
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+    background: #eef0f3;
+    /*
+     * Lange Woerter ohne Leerzeichen umbrechen, statt die Blase breiter zu machen (S6).
+     * "anywhere" statt "break-word": nur mit "anywhere" darf auch die Mindestbreite der Blase
+     * schrumpfen - sonst wuerde ein 2000 Zeichen langes Wort sie trotz max-width aufblaehen.
+     */
     overflow-wrap: anywhere;
+}
+
+/* Eigene Nachrichten rechts und blau. Die Klasse "eigene" setzt app.js. */
+.nachricht.eigene {
+    align-self: flex-end;
+    background: #d6e4ff;
+}
+
+.nachricht-kopf {
+    font-size: 0.85rem;
+    margin-bottom: 0.15rem;
 }
 
 .absender {
     font-weight: bold;
     margin-right: 0.5rem;
+}
+
+.uhrzeit {
+    color: #6a737d;
 }
 
 .hinweis {

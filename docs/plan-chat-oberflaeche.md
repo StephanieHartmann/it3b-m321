@@ -161,6 +161,14 @@ Wie bisher endet jeder Schritt mit 2–3 Fragen zum Code und einem Commit mit ku
    „lernende1“ eingeben → deren Demo-Nachricht steht rechts und farbig, die anderen links.
    2000 Zeichen ohne Leerzeichen senden → bricht in der Blase um, keine waagrechte
    Bildlaufleiste.
+   *Geprüft und korrigiert:* zwei Fenster als „Anna“ → fremde Nachricht erscheint als eigene,
+   ohne Login nicht unterscheidbar ✓; eigen/fremd in `baueNachrichtenEintrag`, weil die eigene
+   Nachricht über den Stream zurückkommt ✓ (ergänzt: auch frühere eigene Nachrichten aus dem
+   Verlauf laufen nicht durch `sendeNachricht`); UTC ist eindeutig, vergleichbar und
+   sortierbar, jeder Browser rechnet in seine Zone um ✓.
+   Ergänzt gegenüber Plan: Aufbau des Eintrags in eigene Funktion `baueNachrichtenEintrag`;
+   `overflow-wrap: anywhere` (nicht `break-word`) wegen der Flex-Spalte.
+   Übung: `formatiereUhrzeit` (TODO Übung, bis dahin `--:--`).
 
 8. **Alle Räume**
    *Ziel:* Neuer Endpunkt `GET /api/rooms/all` im `chat-service`, ein zweiter Demo-Raum in
