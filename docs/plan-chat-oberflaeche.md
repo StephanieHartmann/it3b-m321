@@ -243,3 +243,14 @@ Wie bisher endet jeder Schritt mit 2–3 Fragen zum Code und einem Commit mit ku
     Statuszeile zeigt die Unterbrechung, nach dem Neustart verschwindet sie ohne Klick. Danach
     aus einem zweiten Fenster senden → erscheint live. Im Netzwerk-Tab danach genau ein offener
     `/stream`.
+    *Geprüft und korrigiert:* Raumwechsel während der Wartezeit ✓ (korrigiert: der Schutz ist
+    `abgebrocheneVerbindung !== aktuelleVerbindung`, jeder Wechsel ersetzt die Verbindung; die
+    Kopie `raumId` ist damit nicht nötig, bleibt nur zur Lesbarkeit); Liste nicht leeren, sonst
+    „Ruckeln“, Doppelte fallen über `angezeigteIds` heraus ✓; verpasste Nachrichten kommen aus
+    dem neu geladenen Verlauf, Grenze 50 ✓ (ergänzt: nur was der `batch-writer` schon
+    gespeichert hat).
+    Messung mit Nodes `EventSource` am Gateway bei `restart chat-service`: `open` → nach 15,4 s
+    `CONNECTING` → nach 18,4 s `CLOSED` (`502`); Voraussetzung bestätigt. Der Abbruch kommt
+    erst nach etwa 15 s, weil Spring „graceful“ auf den nie endenden Stream wartet, bis Docker
+    nach 10 s hart beendet. Nicht geändert, S5 nennt keine Zeit.
+    Code selbst noch nicht automatisch geprüft (braucht DOM): Schritt 9.

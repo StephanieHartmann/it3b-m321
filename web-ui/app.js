@@ -20,6 +20,11 @@ let aktuelleRaumId = null;
 // ist. Wir merken sie uns, damit wir sie beim Raumwechsel wieder schliessen koennen.
 let aktuelleVerbindung = null;
 
+// So lange wartet die Seite nach einem endgueltigen Verbindungsabbruch, bevor sie selbst neu
+// verbindet: 3000 Millisekunden = 3 Sekunden. Genug, damit ein neu startender chat-service
+// nicht im Sekundentakt angefragt wird, und kurz genug, dass man nicht lange wartet.
+const WARTEZEIT_NEUVERBINDUNG_MS = 3000;
+
 // Die Ids aller Nachrichten, die im aktuellen Raum schon angezeigt werden. Ein Set enthaelt
 // jeden Wert hoechstens einmal und beantwortet "ist diese Id schon drin?" schnell. Damit
 // erkennen wir Nachrichten, die doppelt ankommen: aus dem Verlauf UND aus dem Stream, oder
@@ -216,21 +221,58 @@ function meldeVerbunden() {
     zeigeStatus("");
 }
 
-// Wird aufgerufen, wenn die Verbindung abreisst oder nicht zustande kommt. Wir zeigen nur an,
-// was los ist. Wir schliessen und oeffnen NICHT selbst neu: ein neuer EventSource wuesste
-// die letzte Id nicht und koennte darum nichts nachholen lassen.
+// Wird aufgerufen, wenn die Verbindung abreisst oder nicht zustande kommt. Solange der
+// Browser es selbst wieder versucht, zeigen wir nur an, was los ist. Erst wenn er aufgegeben
+// hat, verbinden wir selbst neu (verbindeNeu).
 function meldeVerbindungsproblem(ereignis) {
     // ereignis.target ist der EventSource, der den Fehler meldet. Wir nehmen ihn statt
     // aktuelleVerbindung, damit wir sicher den richtigen fragen.
     const verbindung = ereignis.target;
+    zeigeStatus("Verbindung unterbrochen – verbinde neu …");
+
     // readyState sagt, was der EventSource jetzt tut. CONNECTING: er versucht es gleich
-    // selbst wieder. CLOSED: er hat aufgegeben, z. B. weil die Antwort kein Stream war
-    // (etwa ein 502 vom Gateway, wenn der chat-service gerade nicht laeuft).
+    // selbst wieder und schickt dabei Last-Event-ID mit - dann greifen wir NICHT ein, denn
+    // ein neuer EventSource wuesste die letzte Id nicht.
     if (verbindung.readyState === EventSource.CONNECTING) {
-        zeigeStatus("Verbindung unterbrochen – verbinde neu …");
-    } else {
-        zeigeStatus("Verbindung verloren. Bitte den Raum neu wählen.");
+        return;
     }
+    // CLOSED: der Browser hat endgueltig aufgegeben. Das passiert, wenn die Antwort kein
+    // Stream ist - etwa ein 502 vom Gateway, solange der chat-service neu startet. Von selbst
+    // kaeme die Verbindung nie wieder. setTimeout ruft verbindeNeu erst nach der Wartezeit
+    // auf, damit der chat-service Zeit zum Starten hat.
+    const raumId = aktuelleRaumId;
+    setTimeout(function () {
+        verbindeNeu(verbindung, raumId);
+    }, WARTEZEIT_NEUVERBINDUNG_MS);
+}
+
+// Verbindet nach einem endgueltigen Abbruch selbst neu: Verlauf nachladen, dann einen neuen
+// Stream oeffnen. Es gibt sie, weil der Browser nach einer Fehlerantwort (z. B. 502) nicht
+// mehr von selbst neu verbindet.
+async function verbindeNeu(abgebrocheneVerbindung, raumId) {
+    // Waehrend der Wartezeit kann die Person den Raum gewechselt haben. Dann hat waehleRaum
+    // die abgebrochene Verbindung schon ersetzt, und hier ist nichts mehr zu tun - sonst
+    // oeffneten wir einen Stream fuer einen Raum, der gar nicht mehr angezeigt wird.
+    if (abgebrocheneVerbindung !== aktuelleVerbindung) {
+        return;
+    }
+    // Eine Meldung vom letzten Versuch ("Verlauf konnte nicht geladen werden") wegraeumen.
+    zeigeFehler("");
+
+    // Der neue Stream startet ohne Last-Event-ID, also ab "jetzt". Was waehrend des Ausfalls
+    // kam, holen wir darum aus dem Verlauf. Liste und Id-Sammlung leeren wir bewusst NICHT:
+    // was schon angezeigt wird, faellt in zeigeNachricht ueber die Id heraus, und nur die
+    // neuen Nachrichten werden unten angehaengt.
+    await ladeVerlauf(raumId);
+
+    // Hat die Person waehrend des Ladens den Raum gewechselt, nichts mehr oeffnen.
+    if (abgebrocheneVerbindung !== aktuelleVerbindung) {
+        return;
+    }
+    // Laeuft der chat-service noch nicht, scheitert auch dieser Stream mit CLOSED, und
+    // meldeVerbindungsproblem plant den naechsten Versuch. So versucht es die Seite alle paar
+    // Sekunden wieder, bis der Dienst zurueck ist.
+    oeffneVerbindung(raumId);
 }
 
 // Hebt den gewaehlten Raum hervor und nimmt die Hervorhebung vom vorherigen weg.
