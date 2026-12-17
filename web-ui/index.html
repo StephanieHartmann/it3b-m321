@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
-    Die Chat-Oberflaeche. Diese Datei legt nur das Geruest fest: wo die Raumliste, die
-    Nachrichten, das Eingabefeld und die Fehlerzeile stehen. Gefuellt wird alles von app.js.
-    Das Gateway (nginx) liefert die Datei unveraendert aus, es gibt keinen Build-Schritt.
+    Die Chat-Oberflaeche. Diese Datei legt nur das Geruest fest: zuerst den Bildschirm fuer
+    den Namen, dahinter Raumliste, Nachrichten, Eingabefeld und Fehlerzeile. Gefuellt und
+    umgeschaltet wird alles von app.js. Das Gateway (nginx) liefert die Datei unveraendert
+    aus, es gibt keinen Build-Schritt.
 -->
 <html lang="de">
 <head>
@@ -14,11 +15,30 @@
 <body>
     <header class="kopf">
         <h1>M321 Chat</h1>
-        <!-- app.js setzt hier den Platzhalter-Benutzernamen ein. -->
-        <p>Angemeldet als <strong id="benutzer-name"></strong></p>
+        <!-- app.js setzt hier den eingegebenen Namen ein und blendet die Zeile dann ein. -->
+        <p id="angemeldet-anzeige" hidden>Angemeldet als <strong id="benutzer-name"></strong></p>
     </header>
 
-    <main class="layout">
+    <!--
+        Bildschirm 1: Name eingeben. Beim Oeffnen der Seite ist nur er sichtbar.
+        maxlength="100": laenger darf der Absender nicht sein (Spalte sender ist VARCHAR(100)).
+    -->
+    <section id="namens-bildschirm" class="namens-bildschirm">
+        <form id="namens-formular">
+            <label for="namens-feld">Wie heisst du?</label>
+            <div class="namens-zeile">
+                <input id="namens-feld" type="text" maxlength="100" autocomplete="off">
+                <button type="submit">Weiter</button>
+            </div>
+            <p id="namens-fehler" class="fehler" role="alert"></p>
+        </form>
+    </section>
+
+    <!--
+        Bildschirm 2: Raumliste und Chat. "hidden" versteckt ihn, bis ein Name eingegeben ist;
+        app.js nimmt das Attribut dann weg.
+    -->
+    <main id="chat-bildschirm" class="layout" hidden>
         <nav class="raeume">
             <h2>Räume</h2>
             <!-- Ein Eintrag pro Raum, von app.js eingefuegt. -->

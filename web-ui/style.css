@@ -3,6 +3,15 @@
  * gut lesbare Schrift, keine Animationen.
  */
 
+/*
+ * Das Attribut "hidden" versteckt ein Element nur, solange keine eigene CSS-Regel ein
+ * "display" setzt. .layout setzt aber "display: grid" - ohne diese Regel bliebe der Chat
+ * trotz "hidden" sichtbar. "!important" laesst "hidden" darum immer gewinnen.
+ */
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     font-family: system-ui, sans-serif;
@@ -22,6 +31,37 @@ body {
 .kopf h1 {
     font-size: 1.3rem;
     margin: 0;
+}
+
+/* Bildschirm 1: das Namensfeld in einer Karte, waagrecht in der Mitte. */
+.namens-bildschirm {
+    max-width: 26rem;
+    margin: 4rem auto;
+    padding: 1.5rem;
+    background: #ffffff;
+    border-radius: 6px;
+}
+
+.namens-bildschirm label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.namens-zeile {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.namens-zeile input {
+    flex: 1;
+    padding: 0.5rem;
+    font: inherit;
+}
+
+.namens-zeile button {
+    padding: 0.5rem 1rem;
+    font: inherit;
 }
 
 /* Zwei Spalten: links fest 14rem fuer die Raeume, rechts der ganze Rest fuer den Chat. */

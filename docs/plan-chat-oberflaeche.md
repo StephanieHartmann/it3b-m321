@@ -135,6 +135,14 @@ Wie bisher endet jeder Schritt mit 2–3 Fragen zum Code und einem Commit mit ku
    Leerzeichen → Meldung, kein Chat. Mit „Anna“ → Chat erscheint, oben „Angemeldet als Anna“.
    Nachricht senden → im Netzwerk-Tab steht im `POST` der Wert `"sender":"Anna"`. In `app.js`
    ist kein fester Name mehr (`grep lernende1 web-ui/app.js` findet nichts).
+   *Geprüft und korrigiert:* ohne `trim()` gilt `"   "` als Name (Länge 3) ✓ (korrigiert:
+   in der Datenbank landet er nicht, der `chat-service` lehnt einen leeren `sender` mit `400`
+   ab, also scheitert jedes Senden; darum Prüfung in Client und Server); `[hidden]` verliert
+   gegen eine eigene `display`-Regel, bei uns `display: grid` aus `.layout` ✓; F5 fragt neu,
+   jede Variable gilt nur im eigenen Tab, `localStorage` teilen alle Tabs ✓ (ergänzt:
+   `sessionStorage` wäre pro Tab und überlebte F5).
+   Ergänzt gegenüber Plan: zweite Sicherung für die Länge in JavaScript (`LAENGSTER_NAME`).
+   Bis Schritt 8 sieht ein neuer Name keine Räume (Liste nach Mitgliedschaft).
 
 7. **Uhrzeit und eigen/fremd**
    *Ziel:* Jede Nachricht zeigt Absender und Uhrzeit (`HH:MM` in Ortszeit), eigene Nachrichten

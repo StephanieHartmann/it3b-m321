@@ -4,9 +4,14 @@
 // Alle Aufrufe gehen an relative Pfade (/api/...). Der Browser schickt sie damit an dieselbe
 // Adresse, von der die Seite kam: an das Gateway. Darum gibt es kein CORS.
 
-// Platzhalter fuer den Benutzernamen. Er steht hier, bis es das Login mit Keycloak gibt
-// (Phase 7). Danach kommt der Name aus dem Token und diese Konstante faellt weg.
-const BENUTZERNAME = "lernende1";
+// Der Name, den die Person auf dem ersten Bildschirm eingegeben hat. null, solange noch
+// keiner eingegeben ist. Er lebt nur in diesem Fenster: zwei Fenster koennen darum zwei
+// verschiedene Namen haben, und nach dem Neuladen wird wieder gefragt. Es gibt kein
+// Passwort - bis zum Login mit Keycloak kann sich jede Person jeden Namen geben.
+let benutzerName = null;
+
+// Laenger darf der Name nicht sein: die Spalte "sender" in der Datenbank ist VARCHAR(100).
+const LAENGSTER_NAME = 100;
 
 // Die Id des Raums, der gerade angezeigt wird. null, solange noch keiner gewaehlt ist.
 let aktuelleRaumId = null;
@@ -23,6 +28,12 @@ const angezeigteIds = new Set();
 
 // Die Elemente der Seite, mit denen das Skript arbeitet. Wir suchen sie einmal heraus,
 // statt bei jedem Gebrauch neu. Die Ids stehen in index.html.
+const namensBildschirm = document.getElementById("namens-bildschirm");
+const namensFormular = document.getElementById("namens-formular");
+const namensFeld = document.getElementById("namens-feld");
+const namensFehler = document.getElementById("namens-fehler");
+const chatBildschirm = document.getElementById("chat-bildschirm");
+const angemeldetAnzeige = document.getElementById("angemeldet-anzeige");
 const benutzerAnzeige = document.getElementById("benutzer-name");
 const raumListe = document.getElementById("raum-liste");
 const raumTitel = document.getElementById("raum-titel");
@@ -33,12 +44,50 @@ const fehlerZeile = document.getElementById("fehler-zeile");
 const verbindungsStatus = document.getElementById("verbindungs-status");
 
 // Einstieg: richtet die Seite ein, sobald app.js laeuft. Es gibt sie, damit klar an einer
-// Stelle steht, was beim Oeffnen der Seite passiert.
+// Stelle steht, was beim Oeffnen der Seite passiert. Geladen wird noch nichts: zuerst
+// braucht es einen Namen.
 function starteSeite() {
-    benutzerAnzeige.textContent = BENUTZERNAME;
-    // Das Formular meldet "submit" bei Klick auf "Senden" und bei Enter im Eingabefeld.
+    // Beide Formulare melden "submit" bei Klick auf ihren Knopf und bei Enter im Feld.
+    namensFormular.addEventListener("submit", uebernehmeNamen);
     sendeFormular.addEventListener("submit", sendeNachricht);
+    // Den Cursor gleich ins Namensfeld setzen, damit man sofort tippen kann.
+    namensFeld.focus();
+}
+
+// Liest den eingegebenen Namen, prueft ihn und wechselt bei Erfolg zum Chat. Wird vom
+// Namensformular aufgerufen (Klick auf "Weiter" oder Enter).
+function uebernehmeNamen(ereignis) {
+    // Sonst wuerde der Browser das Formular abschicken und die Seite neu laden.
+    ereignis.preventDefault();
+
+    // trim() entfernt Leerzeichen am Anfang und Ende: aus "  Anna " wird "Anna", und ein
+    // Name aus lauter Leerzeichen wird zu "" und faellt bei der naechsten Pruefung heraus.
+    const eingegebenerName = namensFeld.value.trim();
+    if (eingegebenerName === "") {
+        namensFehler.textContent = "Bitte einen Namen eingeben.";
+        return;
+    }
+    // maxlength im HTML verhindert laengere Eingaben schon beim Tippen. Diese Pruefung ist die
+    // zweite Sicherung, falls das Attribut einmal fehlt oder umgangen wird.
+    if (eingegebenerName.length > LAENGSTER_NAME) {
+        namensFehler.textContent = "Der Name darf höchstens " + LAENGSTER_NAME + " Zeichen haben.";
+        return;
+    }
+
+    benutzerName = eingegebenerName;
+    zeigeChatBildschirm();
     ladeRaeume();
+}
+
+// Blendet die Namenseingabe aus und den Chat ein. Es gibt sie, damit der Wechsel zwischen
+// den zwei Bildschirmen an einer Stelle steht.
+function zeigeChatBildschirm() {
+    namensBildschirm.hidden = true;
+    chatBildschirm.hidden = false;
+    // Auch der Name ist ein Text von einer Person, darum wie alles andere mit textContent.
+    benutzerAnzeige.textContent = benutzerName;
+    angemeldetAnzeige.hidden = false;
+    eingabeFeld.focus();
 }
 
 // Holt JSON von einer Adresse des chat-service. Gibt die gelesenen Daten zurueck, oder null,
@@ -65,11 +114,12 @@ async function holeJson(adresse, wasGeladenWird) {
     return daten;
 }
 
-// Laedt die Raeume des Benutzers und zeigt sie als Liste an. Laeuft einmal beim Start.
+// Laedt die Raeume des Benutzers und zeigt sie als Liste an. Laeuft einmal, sobald der
+// Name eingegeben ist.
 async function ladeRaeume() {
     // encodeURIComponent macht den Namen sicher fuer die Adresse: Zeichen wie & oder ?
     // wuerden die Adresse sonst zerlegen.
-    const adresse = "/api/rooms?username=" + encodeURIComponent(BENUTZERNAME);
+    const adresse = "/api/rooms?username=" + encodeURIComponent(benutzerName);
     const raeume = await holeJson(adresse, "Die Raumliste");
     if (raeume === null) {
         return;
@@ -272,7 +322,7 @@ async function sendeNachricht(ereignis) {
 
     const neueNachricht = {
         roomId: aktuelleRaumId,
-        sender: BENUTZERNAME,
+        sender: benutzerName,
         text: text
     };
     const erfolgreich = await schickeAnServer(neueNachricht);
