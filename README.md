@@ -17,6 +17,32 @@ docker-compose gestartet werden.
 
 Alle Aufgaben werden in **deinem Fork** gelöst. Das Original-Repository bleibt die Referenz.
 
+## Chat-Oberfläche starten
+
+1. Einmalig die Zugangsdaten anlegen: `.env.example` nach `.env` kopieren.
+   ```bash
+   cp .env.example .env
+   ```
+2. Port 8080 muss frei sein, das Gateway braucht ihn. Belegt ihn ein anderer Container
+   (z. B. `wordpress` aus einem anderen Projekt), diesen zuerst stoppen:
+   ```bash
+   docker stop wordpress
+   ```
+3. Alle Dienste bauen und starten:
+   ```bash
+   docker compose -f docker-compose.yml up -d --build
+   ```
+   `-f docker-compose.yml` nimmt nur die Datei aus dem Repo. Eine lokale
+   `docker-compose.override.yml` (für die Arbeit aus der IDE) bleibt damit aussen vor, und
+   wie bei einem frischen Klon hat nur das Gateway einen offenen Port.
+4. Im Browser **http://localhost:8080** öffnen.
+
+Die Seite zeigt die Räume des Platzhalter-Benutzers `lernende1` (fest in `web-ui/app.js`,
+bis es das Login gibt). Hat er noch keinen Raum, legt man einen über die API an, zum Beispiel:
+```bash
+curl -H "Content-Type: application/json" -d '{"name":"Klasse IT3b","username":"lernende1"}' http://localhost:8080/api/rooms
+```
+
 ## Was gebaut wird
 
 | Baustein | Technologie | Aufgabe |
@@ -27,7 +53,7 @@ Alle Aufgaben werden in **deinem Fork** gelöst. Das Original-Repository bleibt 
 | keycloak | Keycloak | Login (OIDC) |
 | rabbitmq | RabbitMQ | Message Queue zwischen den Services |
 | postgres | PostgreSQL | Speichert den Chat-Verlauf |
-| Web-UI | React | Browser-Client |
+| Web-UI | HTML, CSS, JavaScript (ohne Framework) | Browser-Client |
 | Desktop-UI | JavaFX | Zweiter Client gegen dieselbe API |
 
 Alles unterhalb des Gateways läuft in einem internen Docker-Netzwerk und ist von aussen nicht
@@ -64,6 +90,11 @@ Die vollständigen Regeln stehen in [`CLAUDE.md`](CLAUDE.md).
 | Postgres, RabbitMQ, docker-compose | vorhanden |
 | `chat-service`: REST (`/api/messages`) | vorhanden |
 | `batch-writer`: Bündeln, `chat.dlq`, Testcontainers-Tests | vorhanden |
-| `chat-service`: `GET /stream`, Instanz-Queue, Nachholen mit `Last-Event-ID` | umgesetzt, noch nicht committet |
-| `chat-service`: Integrationstests mit Testcontainers (Verteilung, Neuverbindung) | umgesetzt, noch nicht committet |
-| Keycloak, Raumverwaltung, Gateway, React, JavaFX | offen |
+| `chat-service`: `GET /stream`, Instanz-Queue, Nachholen mit `Last-Event-ID` | vorhanden |
+| `chat-service`: Integrationstests mit Testcontainers (Verteilung, Neuverbindung) | vorhanden |
+| `chat-service`: Raumverwaltung (`/api/rooms`) | vorhanden |
+| Gateway (nginx): einziger offener Port 8080, Routen `/`, `/api`, `/stream` | vorhanden |
+| Chat-Oberfläche (`web-ui/`): Räume, Verlauf, Live-Nachrichten, Senden | vorhanden, Abnahme S1–S7 im Browser offen |
+| Keycloak / Login (Benutzername ist bis dahin ein Platzhalter) | offen |
+| Mitgliedsprüfung auf `/stream` | offen |
+| JavaFX-Client | offen |

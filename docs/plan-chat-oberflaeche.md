@@ -96,3 +96,11 @@ des Schritts (`.claude/rules/grill-regeln.md`).
    Bewertung 2. Zu bauen ist hier fast nichts, aber es ist der Punkt, an dem man am
    leichtesten etwas kaputt macht (S5). Die Abnahme prüft das Ganze gegen die
    Spezifikation.
+   *Geprüft und korrigiert (README-Teil):* ohne `-f` mischt Compose die lokale
+   `docker-compose.override.yml` dazu, S2 wäre nur bei mir rot; ein frischer Klon hat sie
+   nicht ✓; nach `CLOSED` füllt der neu geladene Verlauf die Lücke, der neue Stream startet
+   bei „jetzt“ ✓ (präzisiert: `waehleRaum` leert Liste und Id-Sammlung, Doppelte entstehen
+   hier gar nicht; Verlauf liefert nur die letzten 50 und nur bereits gespeicherte; mit einer
+   Instanz kann während des Ausfalls ohnehin niemand senden).
+   README zusätzlich nachgeführt: Stand von Stream, Tests und Raumverwaltung, Web-UI ohne
+   React. Offen: S1–S7 im Browser, inkl. S5 und der `502` beim Neustart.
