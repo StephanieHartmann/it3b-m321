@@ -74,6 +74,12 @@ services:
   chat-service:
     # Baut das Image aus chat-service/Dockerfile.
     build: ./chat-service
+    # "expose" beschreibt, auf welchem Port der Dienst im Netz chat-net hoert - das Gateway
+    # spricht ihn dort als chat-service:8080 an. Erreichbar waere der Port im Netz auch ohne
+    # diese Zeile; sie macht ihn nur sichtbar. Was den Dienst vor dem Host schuetzt, ist das
+    # FEHLENDE "ports:" - von aussen geht jeder Aufruf ueber das Gateway.
+    expose:
+      - "8080"
     # Im Container zeigt "localhost" auf den Container selbst, nicht auf die Datenbank.
     # Darum ueberschreiben diese Variablen die localhost-Werte aus application.yml: Spring
     # Boot liest SPRING_DATASOURCE_URL als spring.datasource.url usw. Die Namen "postgres"

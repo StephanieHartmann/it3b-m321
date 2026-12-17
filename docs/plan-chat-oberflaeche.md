@@ -39,6 +39,13 @@ des Schritts (`.claude/rules/grill-regeln.md`).
    Das ist die Netzwerk-Regel aus PLANUNG.md 2.6 (S2), und dass alles von einer Origin
    kommt, ist der Grund, warum wir kein CORS brauchen (S1). Beides wollen wir
    nachgewiesen haben, bevor die Seite darauf aufbaut.
+   *Geprüft und korrigiert:* ohne `expose` weiter erreichbar, `expose` dokumentiert nur;
+   `ports: "8080:8080"` kollidiert mit dem Gateway und bricht S2 ✓; `-f
+   docker-compose.yml` lässt die Override-Datei weg wie ein frischer Klon ✓ (präzisiert:
+   `ports: ["8080"]` dort veröffentlicht auf einem zufälligen Host-Port, also keine
+   Kollision, aber S2 trotzdem rot); CORS entscheidet der Browser, er sieht nur
+   `localhost:8080`, die Weiterleitung im Docker-Netz bleibt ihm verborgen ✓.
+   CORS bisher mit `curl` und `Origin`-Header nachgestellt, Browser-Konsole in Schritt 3.
 
 3. **web-ui Grundgerüst**: `index.html` (Raumliste, Nachrichtenliste, Eingabefeld,
    Senden-Knopf, Fehlerzeile), `style.css`, `app.js` mit kurzen, benannten Funktionen:
