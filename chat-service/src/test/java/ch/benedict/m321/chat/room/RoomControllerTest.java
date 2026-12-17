@@ -119,6 +119,22 @@ class RoomControllerTest {
     }
 
     /**
+     * GET /api/rooms/all braucht keinen username und liefert alle Raeume, die der Service
+     * zurueckgibt - in derselben Reihenfolge.
+     */
+    @Test
+    void listAllRoomsReturns200WithoutUsername() throws Exception {
+        Room first = new Room(ROOM_ID, "Allgemein", "lehrperson", CREATED_AT);
+        Room second = new Room(UUID.randomUUID(), "Projekt", "anna", CREATED_AT);
+        when(roomService.listAllRooms()).thenReturn(List.of(first, second));
+
+        mockMvc.perform(get("/api/rooms/all"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Allgemein"))
+                .andExpect(jsonPath("$[1].name").value("Projekt"));
+    }
+
+    /**
      * Ein geloeschter Raum wird mit 204 No Content beantwortet: es gibt nichts mehr zu zeigen.
      * Die Attrappe tut bei deleteRoom von sich aus nichts, also "klappt" das Loeschen.
      */

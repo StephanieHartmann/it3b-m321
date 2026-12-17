@@ -112,6 +112,27 @@ class RoomRepositoryTest {
     }
 
     /**
+     * findAllRooms liefert auch einen Raum, in dem niemand Mitglied ist - genau den Fall, den
+     * findRoomsByMember nie findet. Die Datenbank teilen sich alle Tests, darum pruefen wir nur,
+     * ob UNSER Raum dabei ist, nicht die genaue Anzahl.
+     */
+    @Test
+    void findAllRoomsAlsoReturnsRoomsWithoutMembers() {
+        Room roomWithoutMembers = newRoom("Ohne Mitglieder", "anna-7");
+        roomRepository.insertRoom(roomWithoutMembers);
+
+        List<Room> allRooms = roomRepository.findAllRooms();
+
+        boolean found = false;
+        for (Room room : allRooms) {
+            if (room.id().equals(roomWithoutMembers.id())) {
+                found = true;
+            }
+        }
+        assertTrue(found);
+    }
+
+    /**
      * deleteRoom entfernt Nachrichten, Mitglieder und den Raum selbst, ohne an einem
      * Fremdschluessel zu scheitern, und laesst einen anderen Raum unberuehrt.
      */

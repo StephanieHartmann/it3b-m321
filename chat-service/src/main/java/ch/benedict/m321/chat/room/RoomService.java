@@ -88,6 +88,15 @@ public class RoomService {
     }
 
     /**
+     * Liefert alle Raeume, unabhaengig von Mitgliedschaften. Bewusst duenn wie listRooms: der
+     * Controller soll das Repository nicht kennen.
+     */
+    public List<Room> listAllRooms() {
+        log.debug("Liste aller Raeume angefordert");
+        return roomRepository.findAllRooms();
+    }
+
+    /**
      * Loescht einen Raum samt Nachrichten und Mitgliedschaften. Die Reihenfolge und die
      * Transaktion regelt das Repository; hier wird nur entschieden, ob es 404 gibt.
      */

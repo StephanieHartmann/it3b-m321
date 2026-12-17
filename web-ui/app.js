@@ -114,13 +114,11 @@ async function holeJson(adresse, wasGeladenWird) {
     return daten;
 }
 
-// Laedt die Raeume des Benutzers und zeigt sie als Liste an. Laeuft einmal, sobald der
-// Name eingegeben ist.
+// Laedt ALLE Raeume und zeigt sie als Liste an. Laeuft einmal, sobald der Name eingegeben ist.
+// Bewusst alle und nicht nur die, in denen der Name Mitglied ist: ein frisch eingegebener Name
+// ist nirgends Mitglied und saehe sonst eine leere Liste.
 async function ladeRaeume() {
-    // encodeURIComponent macht den Namen sicher fuer die Adresse: Zeichen wie & oder ?
-    // wuerden die Adresse sonst zerlegen.
-    const adresse = "/api/rooms?username=" + encodeURIComponent(benutzerName);
-    const raeume = await holeJson(adresse, "Die Raumliste");
+    const raeume = await holeJson("/api/rooms/all", "Die Raumliste");
     if (raeume === null) {
         return;
     }

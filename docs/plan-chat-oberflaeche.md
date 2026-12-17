@@ -189,6 +189,14 @@ Wie bisher endet jeder Schritt mit 2–3 Fragen zum Code und einem Commit mit ku
    `up -d --build`. `curl localhost:8080/api/rooms/all` → beide Demo-Räume.
    `curl "localhost:8080/api/rooms?username=lernende1"` antwortet wie bisher. Auf der Seite
    mit einem neuen Namen („Carla“) erscheinen beide Räume.
+   *Geprüft und korrigiert:* ohne `-v` bleibt das Volume, Init-Skripte laufen nicht erneut,
+   „Projekt“ entstünde nie ✓; neuer Endpunkt statt den alten ändern, sonst bräche dessen
+   Bedeutung, Tests und später JavaFX ✓ (ergänzt: ohne `WHERE`, aber mit `JOIN room_member`
+   käme jeder Raum so oft wie er Mitglieder hat, ein Raum ohne Mitglieder gar nicht);
+   feste Anzahl im Test hängt von den Räumen anderer Tests in der geteilten Datenbank ab,
+   darum Suche nach der eigenen Id ✓.
+   Ergebnis: `mvn clean test` 39 Tests grün; nach `down -v` / `up` liefert
+   `/api/rooms/all` beide Demo-Räume, `/api/rooms?username=lernende1` unverändert.
 
 9. **Tests**
    *Ziel:* Automatische Tests für die Oberfläche mit `node:test` (in Node eingebaut) und

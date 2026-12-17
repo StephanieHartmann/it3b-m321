@@ -144,6 +144,27 @@ public class RoomController {
     }
 
     /**
+     * Listet alle Raeume, ohne nach Mitgliedschaft zu filtern. Es gibt diesen Endpunkt fuer die
+     * Chat-Oberflaeche: dort kann sich jede Person einen beliebigen Namen geben, und dieser
+     * Name ist anfangs nirgends Mitglied - mit GET /api/rooms?username=... saehe sie nichts.
+     */
+    @Operation(
+            summary = "Alle Raeume auflisten",
+            description = "Gibt alle Raeume zurueck, unabhaengig von Mitgliedschaften. Fuer die "
+                        + "Chat-Oberflaeche, in der jeder eingegebene Name jeden Raum betreten darf. "
+                        + "GET /api/rooms?username=... bleibt unveraendert.")
+    @ApiResponse(responseCode = "200", description = "Alle Raeume, aeltester zuerst, moeglicherweise leer")
+    // "/all" ist ein fester Pfad. Er kommt nicht mit DELETE /api/rooms/{id} in Konflikt: dort ist
+    // die Methode DELETE, hier GET - und ein GET /api/rooms/{id} gibt es nicht.
+    @GetMapping("/all")
+    public List<Room> listAllRooms() {
+        List<Room> rooms = roomService.listAllRooms();
+
+        log.info("Liste aller Raeume: {} Raeume", rooms.size());
+        return rooms;
+    }
+
+    /**
      * Loescht einen Raum samt Nachrichten und Mitgliedschaften. Die Antwort ist 204 No Content:
      * es hat geklappt, und es gibt nichts mehr, was man zurueckgeben koennte.
      */

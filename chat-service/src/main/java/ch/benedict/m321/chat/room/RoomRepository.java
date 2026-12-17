@@ -95,6 +95,24 @@ public class RoomRepository {
     }
 
     /**
+     * Liefert ALLE Raeume, aeltester zuerst, ohne nach Mitgliedschaft zu filtern. Es gibt diese
+     * Methode fuer GET /api/rooms/all: In der Chat-Oberflaeche soll jeder eingegebene Name jeden
+     * Raum betreten koennen (docs/spec-chat-oberflaeche.md, Abschnitt 3).
+     */
+    public List<Room> findAllRooms() {
+        // Gleiche Spalten und gleiche Sortierung wie in findRoomsByMember, nur ohne JOIN und
+        // ohne WHERE: es braucht die Tabelle room_member hier gar nicht.
+        String sql = "SELECT id, name, created_by, created_at "
+                   + "FROM room "
+                   + "ORDER BY created_at, id";
+
+        List<Room> found = jdbcTemplate.query(sql, this::mapRoom);
+
+        log.debug("{} Raeume insgesamt gefunden", found.size());
+        return found;
+    }
+
+    /**
      * Prueft, ob der Benutzer Mitglied des Raums ist. Diese eine Abfrage braucht spaeter jeder
      * Aufruf von POST und GET /api/messages, bevor etwas passiert.
      */
