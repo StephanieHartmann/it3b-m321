@@ -105,7 +105,7 @@ Die vollständigen Regeln stehen in [`CLAUDE.md`](CLAUDE.md).
 | `chat-service`: Integrationstests mit Testcontainers (Verteilung, Neuverbindung) | vorhanden |
 | `chat-service`: Raumverwaltung (`/api/rooms`) | vorhanden |
 | Gateway (nginx): einziger offener Port 8080, Routen `/`, `/api`, `/stream` | vorhanden |
-| Chat-Oberfläche (`web-ui/`): Name, alle Räume, Verlauf, Live-Nachrichten, Senden, Neuverbindung | vorhanden; Uhrzeit (Übung) und Abnahme S1–S8 im Browser offen |
+| Chat-Oberfläche (`web-ui/`): Name, alle Räume, Verlauf, Live-Nachrichten, Senden, Neuverbindung | vorhanden; Uhrzeit (Übung) erledigt, S1–S8 im Browser bestanden |
 | Tests der Oberfläche (`web-ui/test/`, node:test + jsdom im Container) | vorhanden |
 | Keycloak / Login (Name ist bis dahin frei eingegeben) | offen |
 | Mitgliedsprüfung auf `/stream` | offen |
